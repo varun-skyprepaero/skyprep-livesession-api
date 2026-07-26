@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum LiveProvider {
+  AGORA
+  LIVEKIT
+}
+
+enum MeetingStatus {
+  SCHEDULED
+  LIVE
+  ENDED
+  CANCELLED
+}
+
+enum ParticipantRole {
+  HOST
+  PARTICIPANT
+}
+
+model Meeting {
+  id             Int           @id @default(autoincrement())
+  uuid           String        @unique @default(uuid())
+  featureKey     String
+  provider       LiveProvider
+  externalRoomId String
+  title          String?
+  scheduledAt    DateTime?
+  status         MeetingStatus @default(SCHEDULED)
+  sourceSystem   String
+  sourceRef      String
+  joinPath       String?
+  providerMeta   Json?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  participants Participant[]
+
+  @@unique([sourceSystem, sourceRef])
+  @@index([featureKey])
+  @@index([status])
+  @@index([scheduledAt])
+}
+
+model Participant {
+  id          Int             @id @default(autoincrement())
+  meetingId   Int
+  userUuid    String
+  role        ParticipantRole
+  displayName String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@unique([meetingId, userUuid])
+  @@index([userUuid])
+}

@@ -1,0 +1,38 @@
+{
+  "name": "skyprep-livesession-api",
+  "version": "1.0.0",
+  "description": "SkyPrep live session accelerator (Agora / LiveKit)",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "postinstall": "prisma generate",
+    "dev": "nodemon --watch src --watch node_modules/.prisma/client/index.js src/server.js",
+    "start": "node src/server.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "build": "prisma generate && prisma migrate deploy",
+    "lint": "eslint ."
+  },
+  "license": "ISC",
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "agora-token": "^2.0.5",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.2",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "livekit-server-sdk": "^2.17.0",
+    "morgan": "^1.11.0",
+    "pg": "^8.22.0",
+    "prisma": "^7.8.0",
+    "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.1",
+    "eslint": "^9.39.5",
+    "nodemon": "^3.1.14"
+  }
+}
