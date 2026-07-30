@@ -46,5 +46,10 @@ module.exports = {
     url: (process.env.LIVEKIT_URL || "").trim().replace(/\/$/, ""), 
     apiKey: (process.env.LIVEKIT_API_KEY || "").trim(),
     apiSecret: (process.env.LIVEKIT_API_SECRET || "").trim()
+  },
+  media: {
+    apiBaseUrl: (process.env.MEDIA_API_BASE_URL || "").replace(/\/$/, ""),
+    apiKey: process.env.MEDIA_API_KEY || "",
+    timeoutMs: Number(process.env.MEDIA_API_TIMEOUT_MS) || 30000
   }
 };

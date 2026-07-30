@@ -170,7 +170,58 @@ function makeOrLoadRoom(roomId) {
   return room;
 }
 
+/**
+ * Flush any in-memory whiteboard state to the local snapshot file.
+ * @param {string} roomId
+ */
+function flushRoomSnapshot(roomId) {
+  const id = sanitizeRoomId(roomId);
+  const room = rooms.get(id);
+  if (!room) return;
+  if (room.saveTimer) {
+    clearTimeout(room.saveTimer);
+    room.saveTimer = null;
+  }
+  saveSnapshot(id, room.elements);
+}
+
+/**
+ * @param {string} roomId
+ * @returns {{ elements: unknown[], savedAt: string | null }}
+ */
+function getRoomSnapshot(roomId) {
+  const id = sanitizeRoomId(roomId);
+  const room = rooms.get(id);
+  if (room) {
+    return {
+      elements: Array.isArray(room.elements) ? room.elements : [],
+      savedAt: new Date().toISOString()
+    };
+  }
+
+  try {
+    const file = snapshotPath(id);
+    if (!fs.existsSync(file)) {
+      return { elements: [], savedAt: null };
+    }
+    const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+    return {
+      elements: Array.isArray(parsed?.elements)
+        ? parsed.elements
+        : Array.isArray(parsed)
+          ? parsed
+          : [],
+      savedAt: typeof parsed?.savedAt === "string" ? parsed.savedAt : null
+    };
+  } catch (err) {
+    console.warn("[whiteboard] failed to read snapshot", id, err?.message || err);
+    return { elements: [], savedAt: null };
+  }
+}
+
 module.exports = {
   makeOrLoadRoom,
-  sanitizeRoomId
+  sanitizeRoomId,
+  flushRoomSnapshot,
+  getRoomSnapshot
 };

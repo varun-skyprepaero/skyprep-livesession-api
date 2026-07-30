@@ -23,6 +23,19 @@ enum ParticipantRole {
   PARTICIPANT
 }
 
+enum MeetingEventType {
+  JOIN
+  LEAVE
+  HAND_RAISED
+  HAND_LOWERED
+  WHITEBOARD_OPENED
+  WHITEBOARD_CLOSED
+  SCREEN_SHARE_STARTED
+  SCREEN_SHARE_STOPPED
+  MEETING_ENDED
+  SESSION_EXTENDED
+}
+
 model Meeting {
   id             Int           @id @default(autoincrement())
   uuid           String        @unique @default(uuid())
@@ -32,6 +45,9 @@ model Meeting {
   title          String?
   scheduledAt    DateTime?
   status         MeetingStatus @default(SCHEDULED)
+  liveStartedAt   DateTime?
+  hardEndAt       DateTime?
+  sessionExtended Boolean      @default(false)
   sourceSystem   String
   sourceRef      String
   joinPath       String?
@@ -40,11 +56,14 @@ model Meeting {
   updatedAt      DateTime      @updatedAt
 
   participants Participant[]
+  events       MeetingEvent[]
 
   @@unique([sourceSystem, sourceRef])
   @@index([featureKey])
   @@index([status])
   @@index([scheduledAt])
+  @@index([liveStartedAt])
+  @@index([hardEndAt])
 }
 
 model Participant {
@@ -59,5 +78,21 @@ model Participant {
   meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
 
   @@unique([meetingId, userUuid])
+  @@index([userUuid])
+}
+
+model MeetingEvent {
+  id          Int              @id @default(autoincrement())
+  uuid        String           @unique @default(uuid())
+  meetingId   Int
+  eventType   MeetingEventType
+  userUuid    String?
+  displayName String?
+  payload     Json?
+  occurredAt  DateTime         @default(now())
+
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@index([meetingId, occurredAt])
   @@index([userUuid])
 }

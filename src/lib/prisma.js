@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const { PrismaPg } = require("@prisma/adapter-pg");
 const { Pool } = require("pg");
 const dotenv = require("dotenv");
@@ -14,16 +16,51 @@ const adapter = new PrismaPg(
 
 const globalForPrisma = global;
 
+function getGeneratedClientFingerprint() {
+  try {
+    const clientEntry = path.join(__dirname, "../../node_modules/.prisma/client/index.js");
+    return String(fs.statSync(clientEntry).mtimeMs);
+  } catch {
+    return "0";
+  }
+}
+
+function loadPrismaClientClass() {
+  const clientEntry = require.resolve("@prisma/client");
+  delete require.cache[clientEntry];
+
+  const clientDir = path.dirname(clientEntry);
+  for (const cachedPath of Object.keys(require.cache)) {
+    if (cachedPath.startsWith(clientDir)) {
+      delete require.cache[cachedPath];
+    }
+  }
+
+  return require("@prisma/client").PrismaClient;
+}
+
 const createPrismaClient = () =>
-  new (require("@prisma/client").PrismaClient)({
+  new (loadPrismaClientClass())({
     adapter,
     log: ["warn", "error"]
   });
+
+const clientFingerprint = getGeneratedClientFingerprint();
+
+if (
+  globalForPrisma.prisma &&
+  globalForPrisma.prismaClientFingerprint &&
+  globalForPrisma.prismaClientFingerprint !== clientFingerprint
+) {
+  void globalForPrisma.prisma.$disconnect?.();
+  globalForPrisma.prisma = undefined;
+}
 
 const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
 if (!globalForPrisma.prisma) {
   globalForPrisma.prisma = prisma;
+  globalForPrisma.prismaClientFingerprint = clientFingerprint;
 }
 
 module.exports = prisma;
