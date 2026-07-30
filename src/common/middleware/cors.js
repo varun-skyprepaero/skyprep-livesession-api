@@ -20,6 +20,14 @@ function isSkyprepHost(hostname) {
   return host === "skyprepaero.com" || host.endsWith(".skyprepaero.com");
 }
 
+function isVercelPreviewHost(hostname) {
+  return hostname.endsWith(".vercel.app");
+}
+
+function allowVercelPreviews() {
+  return process.env.CORS_ALLOW_VERCEL_PREVIEWS !== "false";
+}
+
 function isAllowedOrigin(origin) {
   if (!origin) return true;
   if (parseExtraOrigins().includes(origin)) return true;
@@ -32,6 +40,8 @@ function isAllowedOrigin(origin) {
   }
 
   if (isSkyprepHost(hostname)) return true;
+
+  if (allowVercelPreviews() && isVercelPreviewHost(hostname)) return true;
 
   const nodeEnv = (process.env.NODE_ENV || "development").trim().toLowerCase();
   if (nodeEnv !== "production" && isLocalDevHost(hostname)) return true;

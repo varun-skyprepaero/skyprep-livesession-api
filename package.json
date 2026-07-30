@@ -12,6 +12,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "build": "prisma generate && prisma migrate deploy",
+    "vercel-build": "npm run build",
     "lint": "eslint ."
   },
   "license": "ISC",
