@@ -7,10 +7,14 @@ const dotenv = require("dotenv");
 dotenv.config();
 
 const connectionString = process.env.DATABASE_URL || "";
+const isServerless = Boolean(process.env.VERCEL);
 
 const adapter = new PrismaPg(
   new Pool({
-    connectionString
+    connectionString,
+    max: Number(process.env.PG_POOL_MAX) || (isServerless ? 1 : 10),
+    idleTimeoutMillis: isServerless ? 5_000 : 30_000,
+    connectionTimeoutMillis: 5_000
   })
 );
 
